@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Star Dodger",
+  "description": "Weave a tiny starship through spirals, rings and fans of glowing bullets. A bullet-dodging arcade game with grazing bonuses, free in your browser.",
+  "about": "Star Dodger is an arcade game about survival rather than shooting. Glowing crystals hang at the top of a purple nebula and fill the sky with patterns of bullets: spinning spirals, expanding rings, flower petals, crossing streams, rain and fans aimed straight at you. You fly a small silver ship and your only goal is to stay alive.\n\nThe secret of every bullet game is the hitbox. Only the bright dot in the middle of your ship can be hit, so you can slip through gaps that look far too narrow. Flying close to bullets without touching them, called grazing, earns extra points, and golden stars drifting down the screen give a bonus too. Every eighteen seconds a new wave begins with new emitters and faster, denser patterns.\n\nYou have three ships; when one is hit the nearby bullets are cleared and you are invulnerable for a moment. Steer by dragging anywhere on the screen, with your finger safely below the ship, or with the arrow keys, holding Shift for precise slow movement.",
+  "howToPlay": "Drag anywhere to move the ship, or use the arrow keys and hold Shift to move slowly. Avoid the bullets: only the bright central dot can be hit. Pass close to bullets to graze them and collect stars for bonus points. Survive as many waves as you can.",
+  "controls": [
+    {
+      "input": "Drag",
+      "action": "Move the ship"
+    },
+    {
+      "input": "Arrow keys / WASD",
+      "action": "Move with the keyboard"
+    },
+    {
+      "input": "Shift (hold)",
+      "action": "Precise slow movement"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Watch the dot, not the ship: that is all that can be hit.",
+    "Small movements beat big ones in dense patterns.",
+    "Spirals leave gaps that rotate: follow them around.",
+    "Aimed fans target where you are, so keep drifting sideways."
+  ],
+  "faq": [
+    {
+      "question": "Is Star Dodger free to play?",
+      "answer": "Yes. Star Dodger is free and runs in your browser with no download or account."
+    },
+    {
+      "question": "Can I shoot back?",
+      "answer": "No. Star Dodger is a pure dodging game: survive as long as possible and score with time, grazes and stars."
+    },
+    {
+      "question": "What is grazing?",
+      "answer": "Passing very close to a bullet without being hit. Each graze adds 5 points."
+    }
+  ],
+  "category": "Action",
+  "tags": [
+    "star dodger",
+    "bullet hell",
+    "dodge",
+    "space",
+    "arcade"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "portrait",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
