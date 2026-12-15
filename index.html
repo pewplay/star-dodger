@@ -1,36 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07051a">
   <title>Star Dodger</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #07051a; --accent: #ff7ad9; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Star Dodger game area"></canvas>
-
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <!-- Original PewPlay mark: the silver ship under a spiral of bullets. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-dodger" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#0a0624"/>
+        <circle cx="50" cy="26" r="3" fill="#ffffff"/>
+        <circle cx="34" cy="20" r="4.4" fill="#ff7ad9"/>
+        <circle cx="66" cy="20" r="4.4" fill="#7ad9ff"/>
+        <circle cx="24" cy="36" r="4.4" fill="#ffd27a"/>
+        <circle cx="76" cy="36" r="4.4" fill="#ff7ad9"/>
+        <circle cx="36" cy="42" r="4" fill="#7ad9ff"/>
+        <circle cx="64" cy="42" r="4" fill="#ffd27a"/>
+        <circle cx="50" cy="50" r="3.6" fill="#ff7ad9"/>
+        <path d="M50 62 L66 86 L55 80 L50 86 L45 80 L34 86 Z" fill="#eef2fa" stroke="#8a9ab8" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="50" cy="76" r="3.4" fill="#ffffff" stroke="#ff2a6a" stroke-width="2"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Star Dodger. Weave a small starship through spirals, rings and fans of glowing bullets. Only the bright dot in the middle of the ship can be hit."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+    <div id="hud" class="hidden" aria-hidden="true">
+      <span class="chip" id="chip-main">★ 0</span>
+      <span class="chip" id="chip-lives">▲▲▲</span>
+      <span class="chip" id="chip-wave">Wave 1</span>
+      <span class="chip" id="chip-graze">Graze 0</span>
+      <span class="chip" id="chip-mode">Classic</span>
     </div>
-
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <p id="msg" class="hidden" aria-hidden="true"></p>
+    <p id="keys-hint" class="hidden">Drag or ←↑↓→ move · Shift / Space focus slow · Esc pause</p>
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-dodger"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Star Dodger</h1>
+            <p class="pp-start-lead">Weave through storms of glowing bullets — spirals, rings and fans. Only the bright dot in the middle of your ship can be hit.</p>
+          </div>
+        </header>
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue flight</button>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0a0624"/><circle cx="80" cy="18" r="4" fill="#fff"/><circle cx="58" cy="12" r="5" fill="#ff7ad9"/><circle cx="102" cy="12" r="5" fill="#7ad9ff"/><circle cx="40" cy="28" r="5" fill="#ffd27a"/><circle cx="120" cy="28" r="5" fill="#ff7ad9"/><circle cx="62" cy="34" r="4.4" fill="#7ad9ff"/><circle cx="98" cy="34" r="4.4" fill="#ffd27a"/><circle cx="80" cy="44" r="4" fill="#ff7ad9"/><path d="M80 52 L94 76 L84 70 L80 76 L76 70 L66 76 Z" fill="#eef2fa" stroke="#8a9ab8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="80" cy="66" r="3.2" fill="#fff" stroke="#ff2a6a" stroke-width="2"/></svg>
+            <h2 class="pp-mode-title">Dodge</h2>
+            <p class="pp-mode-text">Gentle gives five ships and slower bullets, Classic is the original storm, Turbo scores ×1.5 against faster bullets. Drag anywhere, or use the arrow keys and hold Shift to focus.</p>
+            <div class="pp-seg" role="group" aria-label="Difficulty">
+              <button id="mode-0" type="button" aria-pressed="false">Gentle</button>
+              <button id="mode-1" type="button" aria-pressed="true">Classic</button>
+              <button id="mode-2" type="button" aria-pressed="false">Turbo ×1.5</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Launch — Classic</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0a0624"/><circle cx="26" cy="30" r="8" fill="#ff7ad9"/><path d="M62 18 L74 32 L62 46 L50 32 Z" fill="#7ad9ff"/><path d="M104 20 L116 42 L92 42 Z" fill="#ffd27a"/><circle cx="140" cy="32" r="9" fill="none" stroke="#ff7ad9" stroke-width="5"/><path d="M40 62 h16 M48 54 v16" stroke="#7ad9ff" stroke-width="6" stroke-linecap="round"/><path d="M104 58 l3 8 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1 Z" fill="#ffe9a8"/></svg>
+            <h2 class="pp-mode-title">Pattern guide</h2>
+            <ul class="guide">
+              <li><b>● Spiral</b> and <b>◆ ring</b> — follow the rotating gaps.</li>
+              <li><b>▲ Aimed fan</b> — targets where you are: keep drifting.</li>
+              <li><b>◎ Flower</b>, <b>✚ cross</b> and <b>rain</b> — small moves win.</li>
+              <li><b>Graze</b> — brush past a bullet for +5. Gold stars give +50.</li>
+            </ul>
+            <p class="pp-mode-text">A new wave every 18 seconds. When you are hit, nearby bullets clear and you are briefly invulnerable. Every bullet shape matches its pattern, never colour alone.</p>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-dodger"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Star Dodger</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="ov-stats" class="ov-stats"></div>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
-
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Drag anywhere to move the ship, or use the arrow keys and hold Shift to move slowly. Avoid the bullets: only the bright central dot can be hit. Pass close to bullets to graze them and collect stars for bonus points. Survive as many waves as you can.", "controls": [{"input": "Drag", "action": "Move the ship"}, {"input": "Arrow keys / WASD", "action": "Move with the keyboard"}, {"input": "Shift (hold)", "action": "Precise slow movement"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Watch the dot, not the ship: that is all that can be hit.", "Small movements beat big ones in dense patterns.", "Spirals leave gaps that rotate: follow them around.", "Aimed fans target where you are, so keep drifting sideways."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
