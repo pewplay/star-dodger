@@ -13,6 +13,9 @@
 //  Bullet shapes match their pattern (spiral dot, ring diamond,
 //  aimed arrowhead, rain droplet, flower ring, cross plus), so
 //  nothing is colour alone. All graphics/sounds from code.
+//  Lantern-festival identity: ivory paper menu, plum ink, magenta/
+//  cyan/amber confetti; zero bars, mode panel top-left, big score
+//  top-centre, red fullscreen top-right, ghost FOCUS on touch.
 // ================================================================
 (function () {
   'use strict';
@@ -97,8 +100,9 @@
   // ── DOM ───────────────────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  var hud = $('hud'), chipMain = $('chip-main'), chipLives = $('chip-lives'),
-      chipWave = $('chip-wave'), chipGraze = $('chip-graze'), chipMode = $('chip-mode');
+  var hud = $('hud'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub'),
+      sbScore = $('sb-score'), sbWave = $('sb-wave'), sbShips = $('sb-ships'),
+      sbGraze = $('sb-graze'), btnFs = $('btn-fullscreen'), btnFocus = $('btn-focus');
   var msgEl = $('msg'), keysHint = $('keys-hint'), corner = $('corner');
   var startEl = $('start'), overlay = $('overlay');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,14 +128,14 @@
   var ship = null, bullets = [], emitters = [], stars = [], fx = [], floats = [], bgStars = [];
   var time = 0, score = 0, graze = 0, lives = 3, inv = 0, phase = 0, phaseT = 0;
   var waveT = 0, shake = 0, saveT = 0, starsGot = 0;
-  var keys = {}, drag = null, touchMode = false, frozen = false;
+  var keys = {}, drag = null, touchMode = false, touchFocus = false, frozen = false;
   var msgTimer = 0, focusHintShown = false, noShootShown = false;
 
   function M() { return MODES[mode]; }
   function best() { return storeGet(M().bestKey, 0) || 0; }
-  function dark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
+  function dark() { return true; } // plum festival night in both site themes
   function lvl() { return 1 + phase * 0.12; }
-  function focusing() { return !!(keys.ShiftLeft || keys.ShiftRight || keys.Space); }
+  function focusing() { return !!(keys.ShiftLeft || keys.ShiftRight || keys.Space || touchFocus); }
 
   function announce(text) { $('sr-status').textContent = text; }
   function showMsg(text, secs) {
@@ -413,12 +417,48 @@
         : 'rgba(90,50,140,' + (0.18 + st[2] * 0.35) + ')';
       ctx.fillRect(st[0] * W, yy * H, st[2] > 0.85 ? 2 : 1, st[2] > 0.85 ? 3 : 1);
     }
-    // arena frame (the 420x700 field, centred)
-    ctx.fillStyle = isDark ? 'rgba(10,6,36,.55)' : 'rgba(255,255,255,.45)';
+    // lantern strings hanging in the side margins (festival night)
+    var sway = reduced ? 0 : Math.sin(time * 0.7) * 6;
+    [0.5, 1].forEach(function (side) {
+      var mx = side < 1 ? geo.x0 : geo.x0 + VW * geo.s;
+      var room = side < 1 ? geo.x0 : W - mx;
+      if (room < 110) return;
+      for (var str = 0; str < 3; str++) {
+        var fx = side < 1 ? mx - 46 - str * Math.min(120, room / 3.4)
+                          : mx + 46 + str * Math.min(120, room / 3.4);
+        ctx.strokeStyle = 'rgba(255,233,168,.28)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(fx, -6);
+        ctx.quadraticCurveTo(fx + sway * (str + 1) * 0.5, H * 0.45, fx + sway, H + 6);
+        ctx.stroke();
+        for (var li = 0; li < 7; li++) {
+          var lt = (li + 0.5) / 7, lx = fx + sway * lt * lt + Math.sin(lt * 9 + str) * 4;
+          var ly = lt * H, lc = COLS[(li + str) % 3], lr = 7 + ((li * 7 + str * 3) % 5);
+          glow(lx, ly, lr * 3.2, lc, 0.32);
+          ctx.fillStyle = lc; ctx.globalAlpha = 0.9;
+          ctx.beginPath(); ctx.ellipse(lx, ly, lr * 0.78, lr, 0, 0, 7); ctx.fill();
+          ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.85)';
+          ctx.beginPath(); ctx.arc(lx, ly, lr * 0.3, 0, 7); ctx.fill();
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillRect(lx - lr * 0.4, ly - lr - 3, lr * 0.8, 3);
+          ctx.fillRect(lx - lr * 0.4, ly + lr, lr * 0.8, 3);
+        }
+      }
+    });
+    // arena frame (the 420x700 field, centred): double rule, corner diamonds
+    ctx.fillStyle = 'rgba(10,6,36,.55)';
     ctx.fillRect(geo.x0, geo.y0, VW * geo.s, VH * geo.s);
-    ctx.strokeStyle = isDark ? 'rgba(255,122,217,.35)' : 'rgba(176,42,134,.45)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,122,217,.5)'; ctx.lineWidth = 2;
     ctx.strokeRect(geo.x0, geo.y0, VW * geo.s, VH * geo.s);
+    ctx.strokeStyle = 'rgba(122,217,255,.35)'; ctx.lineWidth = 1.2;
+    ctx.strokeRect(geo.x0 + 5, geo.y0 + 5, VW * geo.s - 10, VH * geo.s - 10);
+    [[geo.x0, geo.y0], [geo.x0 + VW * geo.s, geo.y0],
+     [geo.x0, geo.y0 + VH * geo.s], [geo.x0 + VW * geo.s, geo.y0 + VH * geo.s]
+    ].forEach(function (c, ci) {
+      ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = COLS[ci % 3]; ctx.fillRect(-6, -6, 12, 12);
+      ctx.fillStyle = '#fff'; ctx.fillRect(-2.4, -2.4, 4.8, 4.8);
+      ctx.restore();
+    });
   }
 
   function drawStarShape(x, y, r, rot) {
@@ -659,17 +699,26 @@
 
   // ── HUD / panels ──────────────────────────────────────────────
   function updateHud() {
-    chipMain.textContent = '★ ' + Math.floor(score);
+    sbScore.textContent = Math.floor(score);
     var ships = '';
     for (var i = 0; i < Math.max(0, lives); i++) ships += '▲';
-    chipLives.textContent = ships || '—';
-    chipWave.textContent = 'Wave ' + Math.max(1, phase);
-    chipGraze.textContent = 'Graze ' + graze;
-    chipMode.textContent = M().name + (focusing() && state === 'play' ? ' · Focus' : '');
+    sbShips.textContent = ships || '—';
+    sbWave.textContent = 'Wave ' + Math.max(1, phase);
+    sbGraze.textContent = 'Graze ' + graze;
+    hudModeName.textContent = M().name + (M().mult > 1 ? ' ×' + M().mult : '');
+    var b = best();
+    hudModeSub.textContent = (focusing() && state === 'play')
+      ? 'Focus — watch the dot'
+      : 'Graze +5 · star +50' + (b > 0 ? ' · Best ' + b : '');
+    btnFocus.classList.toggle('on', touchFocus);
+    btnFocus.setAttribute('aria-pressed', touchFocus ? 'true' : 'false');
   }
   function showHud(on) {
     hud.classList.toggle('hidden', !on);
-    corner.classList.toggle('hidden', !on);
+    // corner (fullscreen/pause/sound) stays reachable in the menu too;
+    // pause only makes sense during a flight
+    $('btn-pause').classList.toggle('hidden', !on);
+    btnFocus.classList.toggle('hidden', !on);
     keysHint.classList.toggle('hidden', !on || touchMode);
     startEl.classList.toggle('hidden', on);
   }
@@ -745,6 +794,7 @@
         state === 'play') e.preventDefault();
     keys[code] = true;
     if ((code === 'Escape' || code === 'KeyP')) {
+      if (code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (state === 'play') pauseGame();
       else if (state === 'pause') { state = 'play'; hidePanel(); }
     }
@@ -775,6 +825,7 @@
     var p = pointerPos(e);
     if (p.type === 'touch' || p.type === 'pen') {
       touchMode = true;
+      document.body.classList.add('touch');
       keysHint.classList.add('hidden');
     }
     // relative drag: the ship keeps its offset, finger stays below it
@@ -827,6 +878,33 @@
     else if (state === 'pause') { state = 'play'; hidePanel(); }
   });
   $('btn-sound').addEventListener('click', toggleSound);
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden'); // e.g. iPhone Safari
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    var el = document.documentElement, pr = null;
+    try {
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+    } catch (err) { pr = null; }
+    if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+  });
+  // ghost FOCUS button (touch only, shown by CSS): hold for slow precision
+  ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    btnFocus.addEventListener(ev, function (e) {
+      e.preventDefault();
+      touchFocus = ev === 'pointerdown';
+      if (state === 'play') updateHud();
+    });
+  });
+  btnFocus.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   $('ov-primary').addEventListener('click', function () {
     sfx.click();
     if (panelPrimary) panelPrimary();

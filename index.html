@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#07051a">
+  <meta name="theme-color" content="#1c0b33">
   <title>Star Dodger</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -32,16 +32,24 @@
     <canvas id="game" role="img" aria-label="Star Dodger. Weave a small starship through spirals, rings and fans of glowing bullets. Only the bright dot in the middle of the ship can be hit."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
     <div id="hud" class="hidden" aria-hidden="true">
-      <span class="chip" id="chip-main">★ 0</span>
-      <span class="chip" id="chip-lives">▲▲▲</span>
-      <span class="chip" id="chip-wave">Wave 1</span>
-      <span class="chip" id="chip-graze">Graze 0</span>
-      <span class="chip" id="chip-mode">Classic</span>
+      <div id="hud-mode">
+        <div class="mode-name" id="hud-mode-name">Classic</div>
+        <div class="mode-sub" id="hud-mode-sub">Graze +5 · star +50</div>
+      </div>
+      <div id="scoreboard">
+        <div class="sb-label">Score</div>
+        <div class="sb-score" id="sb-score">0</div>
+        <div class="sb-sub"><span id="sb-wave">Wave 1</span><span class="sb-dot">·</span><span id="sb-ships">▲▲▲</span><span class="sb-dot">·</span><span id="sb-graze">Graze 0</span></div>
+      </div>
     </div>
+    <button id="btn-focus" class="hidden" type="button" aria-pressed="false" aria-label="Hold to focus: slow, precise movement">FOCUS</button>
     <p id="msg" class="hidden" aria-hidden="true"></p>
     <p id="keys-hint" class="hidden">Drag or ←↑↓→ move · Shift / Space focus slow · Esc pause</p>
-    <div id="corner" class="hidden">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+    <div id="corner">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
       <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
@@ -54,7 +62,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-dodger"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Star Dodger</h1>
-            <p class="pp-start-lead">Weave through storms of glowing bullets — spirals, rings and fans. Only the bright dot in the middle of your ship can be hit.</p>
+            <p class="pp-start-lead">A lantern festival of bullets: weave through spirals, rings and fans of glowing light. Only the bright dot in the middle of your ship can be hit. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue flight</button>
@@ -62,7 +70,7 @@
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#0a0624"/><circle cx="80" cy="18" r="4" fill="#fff"/><circle cx="58" cy="12" r="5" fill="#ff7ad9"/><circle cx="102" cy="12" r="5" fill="#7ad9ff"/><circle cx="40" cy="28" r="5" fill="#ffd27a"/><circle cx="120" cy="28" r="5" fill="#ff7ad9"/><circle cx="62" cy="34" r="4.4" fill="#7ad9ff"/><circle cx="98" cy="34" r="4.4" fill="#ffd27a"/><circle cx="80" cy="44" r="4" fill="#ff7ad9"/><path d="M80 52 L94 76 L84 70 L80 76 L76 70 L66 76 Z" fill="#eef2fa" stroke="#8a9ab8" stroke-width="2.2" stroke-linejoin="round"/><circle cx="80" cy="66" r="3.2" fill="#fff" stroke="#ff2a6a" stroke-width="2"/></svg>
             <h2 class="pp-mode-title">Dodge</h2>
-            <p class="pp-mode-text">Gentle gives five ships and slower bullets, Classic is the original storm, Turbo scores ×1.5 against faster bullets. Drag anywhere, or use the arrow keys and hold Shift to focus.</p>
+            <p class="pp-mode-text">Gentle gives five ships and slower bullets, Classic is the original storm, Turbo scores ×1.5 against faster bullets. Drag anywhere to steer (your finger stays below the ship), hold the ghost FOCUS button to slow down; on a keyboard use the arrow keys and hold Shift.</p>
             <div class="pp-seg" role="group" aria-label="Difficulty">
               <button id="mode-0" type="button" aria-pressed="false">Gentle</button>
               <button id="mode-1" type="button" aria-pressed="true">Classic</button>
