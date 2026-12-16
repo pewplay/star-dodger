@@ -2,12 +2,16 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Star Dodger",
   "description": "Weave a tiny starship through spirals, rings and fans of glowing bullets. A bullet-dodging arcade game with grazing bonuses, free in your browser.",
-  "about": "Star Dodger is an arcade game about survival rather than shooting. Glowing crystals hang at the top of a purple nebula and fill the sky with patterns of bullets: spinning spirals, expanding rings, flower petals, crossing streams, rain and fans aimed straight at you. You fly a small silver ship and your only goal is to stay alive. Each pattern has its own bullet shape, so you can read the storm by silhouette as well as colour.\n\nThe secret of every bullet game is the hitbox. Only the bright dot in the middle of your ship can be hit, so you can slip through gaps that look far too narrow. Flying close to bullets without touching them, called grazing, earns extra points, and golden stars drifting down the screen give a bonus too. Every eighteen seconds a new wave begins with new emitters and faster, denser patterns.\n\nPick Gentle for five ships and slower bullets, Classic for the original storm with three ships, or Turbo to score x1.5 against faster bullets. When a ship is hit the nearby bullets are cleared and you are invulnerable for a moment. Your flight is saved as you play, so Continue picks it up where you left off. Steer by dragging anywhere on the screen, with your finger safely below the ship, or with the arrow keys, holding Shift or Space for precise slow movement.",
-  "howToPlay": "Drag anywhere to move the ship, or use the arrow keys and hold Shift or Space to focus and move slowly. Avoid the bullets: only the bright central dot can be hit. Pass close to bullets to graze them for +5 and collect gold stars for +50. Survive as many 18-second waves as you can.",
+  "about": "Star Dodger is an arcade game about survival rather than shooting. Glowing crystals hang at the top of a plum festival night, lanterns swaying at the sides and fill the sky with patterns of bullets: spinning spirals, expanding rings, flower petals, crossing streams, rain and fans aimed straight at you. You fly a small silver ship and your only goal is to stay alive. Each pattern has its own bullet shape, so you can read the storm by silhouette as well as colour.\n\nThe secret of every bullet game is the hitbox. Only the bright dot in the middle of your ship can be hit, so you can slip through gaps that look far too narrow. Flying close to bullets without touching them, called grazing, earns extra points, and golden stars drifting down the screen give a bonus too. Every eighteen seconds a new wave begins with new emitters and faster, denser patterns.\n\nPick Gentle for five ships and slower bullets, Classic for the original storm with three ships, or Turbo to score x1.5 against faster bullets. When a ship is hit the nearby bullets are cleared and you are invulnerable for a moment. Your flight is saved as you play, so Continue picks it up where you left off. Steer by dragging anywhere on the screen, with your finger safely below the ship, and hold the ghost FOCUS button to slow down for the tight gaps; on a keyboard use the arrow keys and hold Shift or Space. The mode sits top-left, the big score top-centre, and the red button top-right is fullscreen.",
+  "howToPlay": "Drag anywhere to move the ship (hold the ghost FOCUS button on touch to move slowly and precisely), or use the arrow keys and hold Shift or Space to focus. Avoid the bullets: only the bright central dot can be hit. Pass close to bullets to graze them for +5 and collect gold stars for +50. Survive as many 18-second waves as you can.",
   "controls": [
     {
       "input": "Drag",
       "action": "Move the ship (relative, finger stays below it)"
+    },
+    {
+      "input": "FOCUS button (hold, touch)",
+      "action": "Focus: precise slow movement"
     },
     {
       "input": "Arrow keys / WASD",
@@ -18,8 +22,12 @@
       "action": "Focus: precise slow movement"
     },
     {
+      "input": "Red button (top-right)",
+      "action": "Fullscreen on/off"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
     },
     {
       "input": "M",
@@ -53,6 +61,10 @@
     {
       "question": "Can I continue a flight later?",
       "answer": "Yes. Your flight is saved automatically while you play; press Continue flight on the start screen to pick it up again."
+    },
+    {
+      "question": "Can I play Star Dodger fullscreen?",
+      "answer": "Yes. Tap the red button at the top-right to go fullscreen and tap it again (or press Esc) to leave. On iPhone Safari, where fullscreen is not available, the button is hidden."
     }
   ],
   "category": "Action",
